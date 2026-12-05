@@ -3,6 +3,11 @@ info:
   version: '2.0'
   title: Individuals Foreign Income (MTD)
   description: |
+    The following endpoints are stateful in the Sandbox:
+    * Create and Amend Foreign Income
+    * Retrieve Foreign Income
+    * Delete Foreign Income
+
     # Send fraud prevention data
     HMRC monitors transactions to help protect your customers' confidential data from criminals and fraudsters. 
 
@@ -32,9 +37,6 @@ servers:
     description: Sandbox
   - url: https://api.service.hmrc.gov.uk
     description: Production
-tags:
-  - name: Foreign Income
-    description: Resources relating to an foreign income
 paths:
   /individuals/foreign-income/{nino}/{taxYear}:
     put:
@@ -56,8 +58,6 @@ paths:
         | REQUEST_CANNOT_BE_FULFILLED      | Simulates the scenario where the request could not be processed.                                |
         | STATEFUL                         | Performs a stateful create or update.                                                           |
         | OUTSIDE_AMENDMENT_WINDOW         | Simulates the scenario where request cannot be completed as it is outside the amendment window. |
-      tags:
-        - Foreign Income
       parameters:
         - name: nino
           in: path
@@ -112,6 +112,7 @@ paths:
             example: '-'
           required: false
       requestBody:
+        required: true
         content:
           application/json:
             schema:
@@ -140,9 +141,9 @@ paths:
                     - earningsNotTaxableUK
                 unremittableForeignIncome:
                   type: array
+                  description: Financial details about unremittable foreign income
                   items: &ref_9
                     type: object
-                    description: Financial details about unremittable foreign income
                     properties:
                       countryCode:
                         type: string
@@ -344,8 +345,6 @@ paths:
         | NOT_FOUND                        | Simulates the scenario where no data is found.                   |
         | REQUEST_CANNOT_BE_FULFILLED      | Simulates the scenario where the request could not be processed. |
         | STATEFUL                         | Performs a stateful retrieve.                                    |
-      tags:
-        - Foreign Income
       parameters:
         - name: nino
           in: path
@@ -413,6 +412,7 @@ paths:
                     required: *ref_8
                   unremittableForeignIncome:
                     type: array
+                    description: Financial details about unremittable foreign income
                     items: *ref_9
                 required:
                   - submittedOn
@@ -546,8 +546,6 @@ paths:
         | REQUEST_CANNOT_BE_FULFILLED      | Simulates the scenario where the request could not be processed.                                |
         | STATEFUL                         | Performs a stateful delete.                                                                     |
         | OUTSIDE_AMENDMENT_WINDOW         | Simulates the scenario where request cannot be completed as it is outside the amendment window. | 
-      tags:
-        - Foreign Income
       parameters:
         - name: nino
           in: path
