@@ -1,8 +1,10 @@
 openapi: 3.0.3
 info:
   title: Individuals Foreign Income (MTD)
-  description: "# Send fraud prevention data\nHMRC monitors transactions to help protect\
-    \ your customers' confidential data from criminals and fraudsters. \n\n<div class=\"\
+  description: "The following endpoints are stateful in the Sandbox:\n* Create and\
+    \ Amend Foreign Income\n* Retrieve Foreign Income\n* Delete Foreign Income\n\n\
+    # Send fraud prevention data\nHMRC monitors transactions to help protect your\
+    \ customers' confidential data from criminals and fraudsters. \n\n<div class=\"\
     govuk-warning-text warning-icon-fix\">\n  <span class=\"govuk-warning-text__icon\
     \ warning-icon-ui-fix\" aria-hidden=\"true\">!</span>\n  <strong class=\"govuk-warning-text__text\"\
     >\n    <span class=\"govuk-warning-text__assistive\">Warning</span>\n    You are\
@@ -28,9 +30,6 @@ servers:
   description: Sandbox
 - url: https://api.service.hmrc.gov.uk
   description: Production
-tags:
-- name: Foreign Income
-  description: Resources relating to an foreign income
 paths:
   /individuals/foreign-income/{nino}/{taxYear}:
     get:
