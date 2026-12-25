@@ -63,7 +63,7 @@ paths:
           in: path
           description: |
             National Insurance number, in the format `AA999999A`
-          schema: &ref_3
+          schema: &ref_6
             type: string
             example: TC663795B
           required: true
@@ -73,7 +73,7 @@ paths:
             The tax year the data applies to, for example, 2021-22. 
             The start year and end year must not span two tax years. The minimum tax year is 2021-22. No gaps are allowed, for example, 2020-22 is not valid.
             (The minimum tax year in Sandbox is 2019-20.)
-          schema: &ref_4
+          schema: &ref_7
             type: string
             example: 2021-22
           required: true
@@ -81,7 +81,7 @@ paths:
           in: header
           description: |
             Specifies the response format and the version of the API to be used.
-          schema: &ref_5
+          schema: &ref_8
             type: string
             enum:
               - application/vnd.hmrc.2.0+json
@@ -99,7 +99,7 @@ paths:
           in: header
           description: |
             An OAuth 2.0 Bearer Token with the *write:self-assessment* scope.
-          schema: &ref_17
+          schema: &ref_20
             type: string
             example: Bearer bb7fed3fe10dd235a2ccda3d50fb
           required: true
@@ -107,7 +107,7 @@ paths:
           in: header
           description: |
             Only in sandbox environment. See Test Data table for all header values.
-          schema: &ref_6
+          schema: &ref_9
             type: string
             example: '-'
           required: false
@@ -124,7 +124,7 @@ paths:
                 foreignEarnings:
                   type: object
                   description: The container that holds the key value for foreign earnings
-                  properties: &ref_7
+                  properties: &ref_10
                     customerReference:
                       type: string
                       description: A customer-supplied reference to identify the foreign income. Must be between 1 and 90 characters in length. Must not be empty or contain only whitespace.
@@ -137,12 +137,12 @@ paths:
                       multipleOf: 0.01
                       minimum: 0
                       maximum: 99999999999.99
-                  required: &ref_8
+                  required: &ref_11
                     - earningsNotTaxableUK
                 unremittableForeignIncome:
                   type: array
                   description: Financial details about unremittable foreign income
-                  items: &ref_9
+                  items: &ref_12
                     type: object
                     properties:
                       countryCode:
@@ -194,6 +194,33 @@ paths:
                 type: string
                 example: c75f40a6-a3df-4429-a697-471eeec46435
               required: true
+            Deprecation:
+              name: Deprecation
+              in: header
+              description: |
+                The deprecation date/time for this endpoint.
+              schema: &ref_1
+                type: string
+                example: Sun, 01 Jan 2023 23:59:59 GMT
+              required: false
+            Sunset:
+              name: Sunset
+              in: header
+              description: |
+                The earliest date/time this endpoint will become unavailable after deprecation.
+              schema: &ref_2
+                type: string
+                example: Sun, 02 Jul 2023 23:59:59 GMT
+              required: false
+            Link:
+              name: Link
+              in: header
+              description: |
+                URL of the documentation for the API.
+              schema: &ref_3
+                type: string
+                example: https://developer.service.hmrc.gov.uk/api-documentation/docs/api/service/individuals-foreign-income-api
+              required: false
         '400':
           description: Bad request
           headers:
@@ -205,41 +232,62 @@ paths:
                 String, 36 characters.
               schema: *ref_0
               required: true
+            Deprecation:
+              name: Deprecation
+              in: header
+              description: |
+                The deprecation date/time for this endpoint.
+              schema: *ref_1
+              required: false
+            Sunset:
+              name: Sunset
+              in: header
+              description: |
+                The earliest date/time this endpoint will become unavailable after deprecation.
+              schema: *ref_2
+              required: false
+            Link:
+              name: Link
+              in: header
+              description: |
+                URL of the documentation for the API.
+              schema: *ref_3
+              required: false
           content:
             application/json:
               schema:
                 description: Error Response
                 type: object
-                properties: &ref_1
+                properties: &ref_4
                   code:
                     description: The error code
                     type: string
                   message:
                     description: The error message
                     type: string
-                required: &ref_2
+                required: &ref_5
                   - code
               examples:
                 FORMAT_NINO:
                   description: The format of the supplied NINO field is not valid.
-                  value: &ref_10
+                  value: &ref_13
                     code: FORMAT_NINO
                     message: The provided NINO is invalid
                 FORMAT_TAX_YEAR:
                   description: The format of the supplied tax year field is not valid.
-                  value: &ref_11
+                  value: &ref_14
                     code: FORMAT_TAX_YEAR
                     message: The provided tax year is invalid
                 RULE_TAX_YEAR_NOT_SUPPORTED:
                   description: |
                     The specified tax year is not supported.
                     Either the tax year specified is before the minimum tax year value, or it is after the maximum tax year value.
-                  value: &ref_12
+                  value: &ref_15
                     code: RULE_TAX_YEAR_NOT_SUPPORTED
                     message: The tax year specified does not lie within the supported range
                 RULE_TAX_YEAR_RANGE_INVALID:
                   description: Tax year range invalid. A tax year range of one year is required.
-                  value: &ref_13
+                  value: &ref_16
                     code: RULE_TAX_YEAR_RANGE_INVALID
                     message: Tax year range invalid. A tax year range of one year is required
                 FORMAT_CUSTOMER_REF:
@@ -269,12 +317,12 @@ paths:
                     message: An empty or non-matching body was submitted
                 RULE_INCORRECT_GOV_TEST_SCENARIO:
                   description: The request did not match any available Sandbox data. Check that the supplied Gov-Test-Scenario is correct for this endpoint version. This error will only be returned in the Sandbox environment.
-                  value: &ref_14
+                  value: &ref_17
                     code: RULE_INCORRECT_GOV_TEST_SCENARIO
                     message: The supplied Gov-Test-Scenario is not valid
                 RULE_OUTSIDE_AMENDMENT_WINDOW:
                   description: The request cannot be completed as you are outside the amendment window.
-                  value: &ref_18
+                  value: &ref_21
                     code: RULE_OUTSIDE_AMENDMENT_WINDOW
                     message: You are outside the amendment window
         '403':
@@ -288,19 +336,40 @@ paths:
                 String, 36 characters.
               schema: *ref_0
               required: true
+            Deprecation:
+              name: Deprecation
+              in: header
+              description: |
+                The deprecation date/time for this endpoint.
+              schema: *ref_1
+              required: false
+            Sunset:
+              name: Sunset
+              in: header
+              description: |
+                The earliest date/time this endpoint will become unavailable after deprecation.
+              schema: *ref_2
+              required: false
+            Link:
+              name: Link
+              in: header
+              description: |
+                URL of the documentation for the API.
+              schema: *ref_3
+              required: false
           content:
             application/json:
               schema:
                 description: Error Response
                 type: object
-                properties: *ref_1
-                required: *ref_2
+                properties: *ref_4
+                required: *ref_5
               examples:
                 CLIENT_OR_AGENT_NOT_AUTHORISED:
                   description: |
                     The client or agent is not authorised. This is because: the client is not subscribed to MTD, 
                     the agent is not subscribed to Agent Services, or the client has not authorised the agent to act on their behalf.
-                  value: &ref_15
+                  value: &ref_18
                     code: CLIENT_OR_AGENT_NOT_AUTHORISED
                     message: The client and/or agent is not authorised
         '422':
@@ -314,17 +383,38 @@ paths:
                 String, 36 characters.
               schema: *ref_0
               required: true
+            Deprecation:
+              name: Deprecation
+              in: header
+              description: |
+                The deprecation date/time for this endpoint.
+              schema: *ref_1
+              required: false
+            Sunset:
+              name: Sunset
+              in: header
+              description: |
+                The earliest date/time this endpoint will become unavailable after deprecation.
+              schema: *ref_2
+              required: false
+            Link:
+              name: Link
+              in: header
+              description: |
+                URL of the documentation for the API.
+              schema: *ref_3
+              required: false
           content:
             application/json:
               schema:
                 description: Error Response
                 type: object
-                properties: *ref_1
-                required: *ref_2
+                properties: *ref_4
+                required: *ref_5
               examples:
                 RULE_REQUEST_CANNOT_BE_FULFILLED:
                   description: Custom (will vary in production depending on the actual error)
-                  value: &ref_16
+                  value: &ref_19
                     code: RULE_REQUEST_CANNOT_BE_FULFILLED
                     message: Custom (will vary in production depending on the actual error)
     get:
@@ -350,7 +440,7 @@ paths:
           in: path
           description: |
             National Insurance number, in the format `AA999999A`
-          schema: *ref_3
+          schema: *ref_6
           required: true
         - name: taxYear
           in: path
@@ -358,13 +448,13 @@ paths:
             The tax year the data applies to, for example, 2021-22. 
             The start year and end year must not span two tax years. The minimum tax year is 2021-22. No gaps are allowed, for example, 2020-22 is not valid.
             (The minimum tax year in Sandbox is 2019-20.)
-          schema: *ref_4
+          schema: *ref_7
           required: true
         - name: Accept
           in: header
           description: |
             Specifies the response format and the version of the API to be used.
-          schema: *ref_5
+          schema: *ref_8
           required: true
         - name: Authorization
           in: header
@@ -378,7 +468,7 @@ paths:
           in: header
           description: |
             Only in sandbox environment. See Test Data table for all header values.
-          schema: *ref_6
+          schema: *ref_9
           required: false
       responses:
         '200':
@@ -392,6 +482,27 @@ paths:
                 String, 36 characters.
               schema: *ref_0
               required: true
+            Deprecation:
+              name: Deprecation
+              in: header
+              description: |
+                The deprecation date/time for this endpoint.
+              schema: *ref_1
+              required: false
+            Sunset:
+              name: Sunset
+              in: header
+              description: |
+                The earliest date/time this endpoint will become unavailable after deprecation.
+              schema: *ref_2
+              required: false
+            Link:
+              name: Link
+              in: header
+              description: |
+                URL of the documentation for the API.
+              schema: *ref_3
+              required: false
           content:
             application/json:
               schema:
@@ -408,12 +519,12 @@ paths:
                   foreignEarnings:
                     type: object
                     description: The container that holds the key value for foreign earnings
-                    properties: *ref_7
-                    required: *ref_8
+                    properties: *ref_10
+                    required: *ref_11
                   unremittableForeignIncome:
                     type: array
                     description: Financial details about unremittable foreign income
-                    items: *ref_9
+                    items: *ref_12
                 required:
                   - submittedOn
               examples:
@@ -432,31 +543,52 @@ paths:
                 String, 36 characters.
               schema: *ref_0
               required: true
+            Deprecation:
+              name: Deprecation
+              in: header
+              description: |
+                The deprecation date/time for this endpoint.
+              schema: *ref_1
+              required: false
+            Sunset:
+              name: Sunset
+              in: header
+              description: |
+                The earliest date/time this endpoint will become unavailable after deprecation.
+              schema: *ref_2
+              required: false
+            Link:
+              name: Link
+              in: header
+              description: |
+                URL of the documentation for the API.
+              schema: *ref_3
+              required: false
           content:
             application/json:
               schema:
                 description: Error Response
                 type: object
-                properties: *ref_1
-                required: *ref_2
+                properties: *ref_4
+                required: *ref_5
               examples:
                 FORMAT_NINO:
                   description: The format of the supplied NINO field is not valid.
-                  value: *ref_10
+                  value: *ref_13
                 FORMAT_TAX_YEAR:
                   description: The format of the supplied tax year field is not valid.
-                  value: *ref_11
+                  value: *ref_14
                 RULE_TAX_YEAR_NOT_SUPPORTED:
                   description: |
                     The specified tax year is not supported.
                     Either the tax year specified is before the minimum tax year value, or it is after the maximum tax year value.
-                  value: *ref_12
+                  value: *ref_15
                 RULE_TAX_YEAR_RANGE_INVALID:
                   description: Tax year range invalid. A tax year range of one year is required.
-                  value: *ref_13
+                  value: *ref_16
                 RULE_INCORRECT_GOV_TEST_SCENARIO:
                   description: The request did not match any available Sandbox data. Check that the supplied Gov-Test-Scenario is correct for this endpoint version. This error will only be returned in the Sandbox environment.
-                  value: *ref_14
+                  value: *ref_17
         '403':
           description: Forbidden
           headers:
@@ -468,19 +600,40 @@ paths:
                 String, 36 characters.
               schema: *ref_0
               required: true
+            Deprecation:
+              name: Deprecation
+              in: header
+              description: |
+                The deprecation date/time for this endpoint.
+              schema: *ref_1
+              required: false
+            Sunset:
+              name: Sunset
+              in: header
+              description: |
+                The earliest date/time this endpoint will become unavailable after deprecation.
+              schema: *ref_2
+              required: false
+            Link:
+              name: Link
+              in: header
+              description: |
+                URL of the documentation for the API.
+              schema: *ref_3
+              required: false
           content:
             application/json:
               schema:
                 description: Error Response
                 type: object
-                properties: *ref_1
-                required: *ref_2
+                properties: *ref_4
+                required: *ref_5
               examples:
                 CLIENT_OR_AGENT_NOT_AUTHORISED:
                   description: |
                     The client or agent is not authorised. This is because: the client is not subscribed to MTD, 
                     the agent is not subscribed to Agent Services, or the client has not authorised the agent to act on their behalf.
-                  value: *ref_15
+                  value: *ref_18
         '404':
           description: Not Found
           headers:
@@ -492,17 +645,38 @@ paths:
                 String, 36 characters.
               schema: *ref_0
               required: true
+            Deprecation:
+              name: Deprecation
+              in: header
+              description: |
+                The deprecation date/time for this endpoint.
+              schema: *ref_1
+              required: false
+            Sunset:
+              name: Sunset
+              in: header
+              description: |
+                The earliest date/time this endpoint will become unavailable after deprecation.
+              schema: *ref_2
+              required: false
+            Link:
+              name: Link
+              in: header
+              description: |
+                URL of the documentation for the API.
+              schema: *ref_3
+              required: false
           content:
             application/json:
               schema:
                 description: Error Response
                 type: object
-                properties: *ref_1
-                required: *ref_2
+                properties: *ref_4
+                required: *ref_5
               examples:
                 MATCHING_RESOURCE_NOT_FOUND:
                   description: The supplied income source could not be found.
-                  value: &ref_19
+                  value: &ref_22
                     code: MATCHING_RESOURCE_NOT_FOUND
                     message: Matching resource not found
         '422':
@@ -516,17 +690,38 @@ paths:
                 String, 36 characters.
               schema: *ref_0
               required: true
+            Deprecation:
+              name: Deprecation
+              in: header
+              description: |
+                The deprecation date/time for this endpoint.
+              schema: *ref_1
+              required: false
+            Sunset:
+              name: Sunset
+              in: header
+              description: |
+                The earliest date/time this endpoint will become unavailable after deprecation.
+              schema: *ref_2
+              required: false
+            Link:
+              name: Link
+              in: header
+              description: |
+                URL of the documentation for the API.
+              schema: *ref_3
+              required: false
           content:
             application/json:
               schema:
                 description: Error Response
                 type: object
-                properties: *ref_1
-                required: *ref_2
+                properties: *ref_4
+                required: *ref_5
               examples:
                 RULE_REQUEST_CANNOT_BE_FULFILLED:
                   description: Custom (will vary in production depending on the actual error)
-                  value: *ref_16
+                  value: *ref_19
     delete:
       security:
         - User-Restricted:
@@ -551,7 +746,7 @@ paths:
           in: path
           description: |
             National Insurance number, in the format `AA999999A`
-          schema: *ref_3
+          schema: *ref_6
           required: true
         - name: taxYear
           in: path
@@ -559,25 +754,25 @@ paths:
             The tax year the data applies to, for example, 2021-22. 
             The start year and end year must not span two tax years. The minimum tax year is 2021-22. No gaps are allowed, for example, 2020-22 is not valid.
             (The minimum tax year in Sandbox is 2019-20.)
-          schema: *ref_4
+          schema: *ref_7
           required: true
         - name: Accept
           in: header
           description: |
             Specifies the response format and the version of the API to be used.
-          schema: *ref_5
+          schema: *ref_8
           required: true
         - name: Authorization
           in: header
           description: |
             An OAuth 2.0 Bearer Token with the *write:self-assessment* scope.
-          schema: *ref_17
+          schema: *ref_20
           required: true
         - name: Gov-Test-Scenario
           in: header
           description: |
             Only in sandbox environment. See Test Data table for all header values.
-          schema: *ref_6
+          schema: *ref_9
           required: false
       responses:
         '204':
@@ -591,6 +786,27 @@ paths:
                 String, 36 characters.
               schema: *ref_0
               required: true
+            Deprecation:
+              name: Deprecation
+              in: header
+              description: |
+                The deprecation date/time for this endpoint.
+              schema: *ref_1
+              required: false
+            Sunset:
+              name: Sunset
+              in: header
+              description: |
+                The earliest date/time this endpoint will become unavailable after deprecation.
+              schema: *ref_2
+              required: false
+            Link:
+              name: Link
+              in: header
+              description: |
+                URL of the documentation for the API.
+              schema: *ref_3
+              required: false
         '400':
           description: Bad request
           headers:
@@ -602,34 +818,55 @@ paths:
                 String, 36 characters.
               schema: *ref_0
               required: true
+            Deprecation:
+              name: Deprecation
+              in: header
+              description: |
+                The deprecation date/time for this endpoint.
+              schema: *ref_1
+              required: false
+            Sunset:
+              name: Sunset
+              in: header
+              description: |
+                The earliest date/time this endpoint will become unavailable after deprecation.
+              schema: *ref_2
+              required: false
+            Link:
+              name: Link
+              in: header
+              description: |
+                URL of the documentation for the API.
+              schema: *ref_3
+              required: false
           content:
             application/json:
               schema:
                 description: Error Response
                 type: object
-                properties: *ref_1
-                required: *ref_2
+                properties: *ref_4
+                required: *ref_5
               examples:
                 FORMAT_NINO:
                   description: The format of the supplied NINO field is not valid.
-                  value: *ref_10
+                  value: *ref_13
                 FORMAT_TAX_YEAR:
                   description: The format of the supplied tax year field is not valid.
-                  value: *ref_11
+                  value: *ref_14
                 RULE_TAX_YEAR_NOT_SUPPORTED:
                   description: |
                     The specified tax year is not supported.
                     Either the tax year specified is before the minimum tax year value, or it is after the maximum tax year value.
-                  value: *ref_12
+                  value: *ref_15
                 RULE_TAX_YEAR_RANGE_INVALID:
                   description: Tax year range invalid. A tax year range of one year is required.
-                  value: *ref_13
+                  value: *ref_16
                 RULE_INCORRECT_GOV_TEST_SCENARIO:
                   description: The request did not match any available Sandbox data. Check that the supplied Gov-Test-Scenario is correct for this endpoint version. This error will only be returned in the Sandbox environment.
-                  value: *ref_14
+                  value: *ref_17
                 RULE_OUTSIDE_AMENDMENT_WINDOW:
                   description: The request cannot be completed as you are outside the amendment window.
-                  value: *ref_18
+                  value: *ref_21
         '403':
           description: Forbidden
           headers:
@@ -641,19 +878,40 @@ paths:
                 String, 36 characters.
               schema: *ref_0
               required: true
+            Deprecation:
+              name: Deprecation
+              in: header
+              description: |
+                The deprecation date/time for this endpoint.
+              schema: *ref_1
+              required: false
+            Sunset:
+              name: Sunset
+              in: header
+              description: |
+                The earliest date/time this endpoint will become unavailable after deprecation.
+              schema: *ref_2
+              required: false
+            Link:
+              name: Link
+              in: header
+              description: |
+                URL of the documentation for the API.
+              schema: *ref_3
+              required: false
           content:
             application/json:
               schema:
                 description: Error Response
                 type: object
-                properties: *ref_1
-                required: *ref_2
+                properties: *ref_4
+                required: *ref_5
               examples:
                 CLIENT_OR_AGENT_NOT_AUTHORISED:
                   description: |
                     The client or agent is not authorised. This is because: the client is not subscribed to MTD, 
                     the agent is not subscribed to Agent Services, or the client has not authorised the agent to act on their behalf.
-                  value: *ref_15
+                  value: *ref_18
         '404':
           description: Not Found
           headers:
@@ -665,17 +923,38 @@ paths:
                 String, 36 characters.
               schema: *ref_0
               required: true
+            Deprecation:
+              name: Deprecation
+              in: header
+              description: |
+                The deprecation date/time for this endpoint.
+              schema: *ref_1
+              required: false
+            Sunset:
+              name: Sunset
+              in: header
+              description: |
+                The earliest date/time this endpoint will become unavailable after deprecation.
+              schema: *ref_2
+              required: false
+            Link:
+              name: Link
+              in: header
+              description: |
+                URL of the documentation for the API.
+              schema: *ref_3
+              required: false
           content:
             application/json:
               schema:
                 description: Error Response
                 type: object
-                properties: *ref_1
-                required: *ref_2
+                properties: *ref_4
+                required: *ref_5
               examples:
                 MATCHING_RESOURCE_NOT_FOUND:
                   description: The supplied income source could not be found.
-                  value: *ref_19
+                  value: *ref_22
         '422':
           description: Unprocessable Entity
           headers:
@@ -687,17 +966,38 @@ paths:
                 String, 36 characters.
               schema: *ref_0
               required: true
+            Deprecation:
+              name: Deprecation
+              in: header
+              description: |
+                The deprecation date/time for this endpoint.
+              schema: *ref_1
+              required: false
+            Sunset:
+              name: Sunset
+              in: header
+              description: |
+                The earliest date/time this endpoint will become unavailable after deprecation.
+              schema: *ref_2
+              required: false
+            Link:
+              name: Link
+              in: header
+              description: |
+                URL of the documentation for the API.
+              schema: *ref_3
+              required: false
           content:
             application/json:
               schema:
                 description: Error Response
                 type: object
-                properties: *ref_1
-                required: *ref_2
+                properties: *ref_4
+                required: *ref_5
               examples:
                 RULE_REQUEST_CANNOT_BE_FULFILLED:
                   description: Custom (will vary in production depending on the actual error)
-                  value: *ref_16
+                  value: *ref_19
 components:
   securitySchemes:
     User-Restricted:
